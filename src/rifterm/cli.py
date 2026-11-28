@@ -73,7 +73,7 @@ def main(
     ),
     json_output: bool = typer.Option(False, "--json", help=_JSON_HELP),
 ) -> None:
-    """rifterm — CLI open source de rif. Données RIF sur lerif.ca (clé PRO+)."""
+    """rifterm — CLI officiel (MIT) de Rif. Données sur lerif.app (clé PRO+)."""
     ctx.obj = {"json": json_output}
 
 
