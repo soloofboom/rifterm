@@ -196,7 +196,7 @@ def test_heat_403_pointe_vers_abonnement_pro_plus(tmp_path, monkeypatch):
     result = runner.invoke(app, ["heat"])
     assert result.exit_code == 1
     assert "PRO+" in result.output
-    assert "lerif.ca/rifterm" in result.output
+    assert "lerif.app/rifterm" in result.output
 
 
 def test_heat_429_affiche_le_reset_en_heure_locale(tmp_path, monkeypatch):
