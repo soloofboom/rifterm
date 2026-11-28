@@ -132,7 +132,7 @@ def test_pepites_403_pointe_vers_abonnement_pro_plus(tmp_path, monkeypatch):
     result = runner.invoke(app, ["pepites"])
     assert result.exit_code == 1
     assert "PRO+" in result.output
-    assert "lerif.ca/rifterm" in result.output
+    assert "lerif.app/rifterm" in result.output
 
 
 def test_pepites_payload_vide_message_clair(tmp_path, monkeypatch):

@@ -4,6 +4,24 @@ Tous les changements notables de rifterm sont documentés ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions
 [SemVer](https://semver.org/lang/fr/).
 
+## [0.3.2] — 2026-11-27
+
+### Corrigé
+
+- L'URL de base par défaut passe à `https://lerif.app` : le domaine
+  `lerif.ca` répond 301, ce qui faisait échouer **toutes** les commandes de la
+  0.3.1 avec `Appel API échoué (HTTP 301).`
+- Le client HTTP suit les redirections (`follow_redirects=True`) : un futur
+  changement de domaine ne cassera plus le CLI.
+- Le message d'erreur 403 renvoie vers `https://lerif.app/rifterm`.
+
+### Documentation
+
+- README : rifterm présenté comme le CLI officiel (MIT) de lerif.app — le
+  produit Rif, lien `https://lerif.app/rifterm`, contexte pour les nouveaux
+  venus, et `RIFTERM_API_URL` documenté avec le bon défaut.
+- `Homepage` de `pyproject.toml` sur `https://lerif.app/rifterm`.
+
 ## [0.3.1] — 2026-11-18
 
 ### Sécurité
@@ -55,6 +73,7 @@ depuis l'API RIF.
   pipes, `--days N` (1–30), `--no-cache`.
 - Cache local TTL 5 min par endpoint — économise le quota de 1000 appels/jour.
 
+[0.3.2]: https://github.com/soloofboom/rifterm/releases/tag/v0.3.2
 [0.3.1]: https://github.com/soloofboom/rifterm/releases/tag/v0.3.1
 [0.3.0]: https://github.com/soloofboom/rifterm/releases/tag/v0.3.0
 [0.2.0]: https://github.com/soloofboom/rifterm/releases/tag/v0.2.0

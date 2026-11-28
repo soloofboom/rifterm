@@ -185,7 +185,10 @@ def report_markdown(payload: dict[str, Any]) -> str:
 
 def _markdown_table(headers: list[str], rows: list[list[str]]) -> str:
     """Table Markdown compacte ; ``|`` et retours à la ligne restent inoffensifs."""
-    escape = lambda value: str(value).replace("|", "\\|").replace("\n", " ")
+
+    def escape(value: object) -> str:
+        return str(value).replace("|", "\\|").replace("\n", " ")
+
     result = ["| " + " | ".join(map(escape, headers)) + " |"]
     result.append("| " + " | ".join(["---"] * len(headers)) + " |")
     for row in rows:

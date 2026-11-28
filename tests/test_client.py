@@ -3,7 +3,34 @@
 import httpx
 import pytest
 
-from rifterm.client import RifApiError, get
+from rifterm.client import DEFAULT_BASE_URL, RifApiError, base_url, get
+
+
+def test_default_base_url_est_lerif_app(monkeypatch):
+    """Verrouille le domaine par défaut : lerif.ca répond 301 et cassait tout."""
+    monkeypatch.delenv("RIFTERM_API_URL", raising=False)
+    assert DEFAULT_BASE_URL == "https://lerif.app"
+    assert base_url() == "https://lerif.app"
+
+
+def test_301_est_suivi_vers_la_cible(monkeypatch):
+    """Une redirection 301 doit être suivie (ceinture si le domaine rebouge)."""
+    monkeypatch.setenv("RIFTERM_API_URL", "https://lerif.ca")
+    seen: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(str(request.url))
+        if len(seen) == 1:
+            return httpx.Response(301, headers={"Location": "https://lerif.app/api/v1/heat"})
+        return httpx.Response(200, json={"success": True})
+
+    resp = get("/heat", api_key="rif_abc123", transport=httpx.MockTransport(handler))
+    assert resp.status_code == 200
+    assert str(resp.url) == "https://lerif.app/api/v1/heat"
+    assert seen == [
+        "https://lerif.ca/api/v1/heat",
+        "https://lerif.app/api/v1/heat",
+    ]
 
 
 def test_get_sends_api_key_and_ua(monkeypatch):
@@ -60,6 +87,16 @@ def test_403_raises_pro_plus(monkeypatch):
         return httpx.Response(403, json={"success": False})
 
     with pytest.raises(RifApiError, match="PRO\\+"):
+        get("/health", api_key="rif_gratuite", transport=httpx.MockTransport(handler))
+
+
+def test_403_pointe_vers_lerif_app(monkeypatch):
+    monkeypatch.setenv("RIFTERM_API_URL", "https://test.local")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(403, json={"success": False})
+
+    with pytest.raises(RifApiError, match="lerif\\.app/rifterm"):
         get("/health", api_key="rif_gratuite", transport=httpx.MockTransport(handler))
 
 

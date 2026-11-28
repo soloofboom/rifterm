@@ -13,7 +13,7 @@ les clés API des utilisateurs.
 
 - **Dans le périmètre** : le code de ce repo (`src/rifterm/`), le workflow
   de publication, la gestion locale de la clé API (`~/.config/rifterm/`).
-- **Hors périmètre** : l'API RIF elle-même (lerif.ca) et ses endpoints —
+- **Hors périmètre** : l'API Rif elle-même (lerif.app) et ses endpoints —
   les failles côté serveur se rapportent séparément au mainteneur, pas via
   les issues publiques de ce repo.
 
@@ -23,7 +23,7 @@ les clés API des utilisateurs.
   (OIDC) — aucun token PyPI stocké dans le repo, aucun secret dans le
   workflow. La publication ne se déclenche que sur push de tag.
 - La clé API RIF est stockée localement avec permissions 600 et envoyée
-  uniquement à `https://lerif.ca` (HTTPS, header `X-API-Key`). Elle n'est
+  uniquement à `https://lerif.app` (HTTPS, header `X-API-Key`). Elle n'est
   jamais journalisée ni transmise ailleurs.
 - `RIFTERM_API_URL` permet de pointer ailleurs pour le développement —
   un utilisateur qui le fait sait ce qu'il fait.

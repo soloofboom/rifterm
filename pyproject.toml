@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "rifterm"
-description = "rifterm — le marché, dans votre terminal. CLI open source de rif (Heat Index, pépites, rapports)."
+description = "rifterm — le marché, dans votre terminal. CLI officiel (MIT) de lerif.app : Heat Index, pépites et rapports."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
 authors = [{ name = "soloofboom" }]
-keywords = ["cli", "market", "finance", "rif"]
+keywords = ["cli", "market", "finance", "rif", "rifterm", "lerif"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Environment :: Console",
@@ -33,7 +33,7 @@ dynamic = ["version"]
 rifterm = "rifterm.cli:app"
 
 [project.urls]
-Homepage = "https://lerif.ca/rifterm"
+Homepage = "https://lerif.app/rifterm"
 Repository = "https://github.com/soloofboom/rifterm"
 Changelog = "https://github.com/soloofboom/rifterm/blob/main/CHANGELOG.md"
 

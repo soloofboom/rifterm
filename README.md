@@ -2,9 +2,17 @@
 
 > Le marché, dans votre terminal.
 
-CLI open source (MIT) de [rif](https://lerif.ca) — Heat Index, pépites et
-données de marché en ligne de commande. Le CLI est gratuit, les données sont
-payantes.
+**rifterm est le CLI officiel (MIT) de [Rif](https://lerif.app)** — le produit
+d'analyse de marché disponible sur <https://lerif.app>. Le CLI interroge l'API
+Rif et affiche dans le terminal le Heat Index quotidien, les pépites récentes
+et un rapport agrégé (lecture humaine, `--json` pour les scripts, export
+Markdown ou JSON).
+
+Pour qui arrive : Rif est un service d'analyse de marché ; ses données
+(scores, pépites, rapports) sont réservées aux abonnés PRO+, qui créent leur
+clé API depuis <https://lerif.app/rifterm>. Le CLI, lui, est gratuit, open
+source et sous licence MIT : installe-le, lis-le, forke-le — une clé PRO+ est
+la seule chose nécessaire pour obtenir des données.
 
 **Statut : v0.3.** Disponible sur PyPI :
 
@@ -62,7 +70,7 @@ cache. Aucune clé tierce n'est stockée et aucun LLM n'est embarqué : l'agent
 garde son propre modèle et se contente de lire les données RIF.
 
 Les données nécessitent une clé API (abonnement PRO+ sur
-[lerif.ca/rifterm](https://lerif.ca/rifterm)). Le CLI lui-même est gratuit et
+[lerif.app/rifterm](https://lerif.app/rifterm)). Le CLI lui-même est gratuit et
 open source.
 
 Le cache local (5 min, par endpoint + paramètres, dans le dossier de config)
@@ -89,7 +97,7 @@ Architecture :
 
 Variables d'environnement :
 
-- `RIFTERM_API_URL` — URL de base de l'API (défaut : `https://lerif.ca`)
+- `RIFTERM_API_URL` — URL de base de l'API (défaut : `https://lerif.app`)
 - `RIFTERM_CONFIG` — chemin de la config (défaut : `~/.config/rifterm/config.toml`)
 
 ## Feuille de route

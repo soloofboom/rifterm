@@ -9,7 +9,7 @@ import httpx
 
 from rifterm import __version__
 
-DEFAULT_BASE_URL = "https://lerif.ca"
+DEFAULT_BASE_URL = "https://lerif.app"
 API_PREFIX = "/api/v1"
 
 
@@ -68,7 +68,11 @@ def get(
         headers["X-API-Key"] = api_key
     url = f"{base_url()}{API_PREFIX}{path}"
     try:
-        with httpx.Client(timeout=15, transport=transport, headers=headers) as client:
+        # follow_redirects : lerif.ca renvoyait 301 vers lerif.app et cassait
+        # toutes les commandes ; on suit aussi un futur changement de domaine.
+        with httpx.Client(
+            timeout=15, follow_redirects=True, transport=transport, headers=headers
+        ) as client:
             resp = client.get(url, params=params)
     except httpx.HTTPError as exc:
         raise RifApiError(f"Impossible de joindre l'API RIF ({exc}).") from exc
@@ -79,7 +83,7 @@ def get(
         )
     if resp.status_code == 403:
         raise RifApiError(
-            "L'accès API nécessite un abonnement PRO+ — abonne-toi sur lerif.ca/rifterm."
+            "L'accès API nécessite un abonnement PRO+ — abonne-toi sur lerif.app/rifterm."
         )
     if resp.status_code == 429:
         reset = rate_reset_local(resp.headers)
