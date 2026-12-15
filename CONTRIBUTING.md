@@ -16,15 +16,22 @@ pip install -e ".[dev]"
 pytest
 ruff check .
 ruff format --check .
+bash scripts/check-rifterm-public.sh
 ```
 
-Tout doit être vert. La CI rejoue exactement ces trois commandes.
+Tout doit être vert. La CI rejoue ces commandes, ajoute un scan Gitleaks de
+tout l'historique et construit le paquet (sdist + wheel) pour vérifier son
+contenu et démarrer le CLI dans un venv propre. Aucun secret, aucune clé réelle
+et aucun chemin personnel ne doit apparaître, même dans un ancien commit.
 
 ## Flow
 
 1. Branche nommée `feature/<slug>` ou `fix/<slug>` depuis `main`.
 2. Une PR par sujet, petite et focalisée. Les tests nouveaux accompagnent
    chaque comportement nouveau.
+3. Le mainteneur arme l'auto-merge (`gh pr merge --auto --merge`) quand la PR
+   est prête : GitHub la fusionne dès que tous les checks requis sont verts.
+   Jamais de push direct sur `main`.
 3. Le français est bienvenu (messages d'erreur, docs) — le code et les
    identifiants restent en anglais.
 
