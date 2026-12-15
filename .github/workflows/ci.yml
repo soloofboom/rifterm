@@ -29,3 +29,72 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: pip install -e ".[dev]"
       - run: pytest
+
+  safety:
+    name: safety
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Historique complet : le garde-fou scanne aussi tous les commits.
+          fetch-depth: 0
+      - name: Contenu public (secrets, chemins personnels, fichiers hors-scope)
+        run: bash scripts/check-rifterm-public.sh
+      - name: Gitleaks (secrets dans tout l'historique)
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          # Empreinte du tarball linux_x64 de la release officielle.
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          set -euo pipefail
+          tarball="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSLO "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${tarball}"
+          echo "${GITLEAKS_SHA256}  ${tarball}" | sha256sum -c -
+          tar -xzf "${tarball}" gitleaks
+          ./gitleaks git . --log-opts="--all" --redact --no-banner
+
+  package:
+    name: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Construire sdist et wheel
+        run: |
+          python -m pip install --upgrade build
+          python -m build
+      - name: Vérifier le contenu des archives
+        run: |
+          python - <<'PY'
+          import glob, sys, tarfile, zipfile
+
+          forbidden = (".git/", ".github/", ".env", "id_rsa", ".pem", ".key")
+          archives = sorted(glob.glob("dist/*"))
+          if not archives:
+              sys.exit("aucune archive construite")
+
+          bad = []
+          for path in archives:
+              if path.endswith(".tar.gz"):
+                  with tarfile.open(path) as tf:
+                      names = tf.getnames()
+              elif path.endswith(".whl"):
+                  with zipfile.ZipFile(path) as zf:
+                      names = zf.namelist()
+              else:
+                  continue
+              bad.extend(f"{path}: {name}" for name in names if any(f in name for f in forbidden))
+
+          if bad:
+              print("\n".join(bad))
+              sys.exit(1)
+          print(f"archives OK ({len(archives)} fichiers)")
+          PY
+      - name: Installer le wheel dans un venv propre et démarrer le CLI
+        run: |
+          python -m venv /tmp/smoke
+          /tmp/smoke/bin/pip install --quiet dist/*.whl
+          /tmp/smoke/bin/rifterm --version
+          /tmp/smoke/bin/rifterm --help > /dev/null

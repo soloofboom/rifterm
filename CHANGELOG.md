@@ -4,6 +4,18 @@ Tous les changements notables de rifterm sont documentés ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions
 [SemVer](https://semver.org/lang/fr/).
 
+## [Non publié]
+
+### Ajouté
+
+- CI : job `safety` (garde-fou de contenu public, scan Gitleaks de tout
+  l'historique) et job `package` (build sdist + wheel, contrôle du contenu des
+  archives, installation et démarrage du CLI dans un venv propre).
+- `scripts/check-rifterm-public.sh` : détection des secrets génériques, des
+  clés API RIF réelles hors tests et des chemins personnels, dans l'arbre
+  courant comme dans l'historique, plus contrôle des fichiers suivis.
+- `.gitignore` couvre `.env`, `.env.*`, `*.pem` et `*.key`.
+
 ## [0.3.2] — 2026-11-27
 
 ### Corrigé
