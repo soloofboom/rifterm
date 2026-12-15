@@ -27,3 +27,8 @@ les clés API des utilisateurs.
   jamais journalisée ni transmise ailleurs.
 - `RIFTERM_API_URL` permet de pointer ailleurs pour le développement —
   un utilisateur qui le fait sait ce qu'il fait.
+- Chaque PR et chaque push sur `main` passent un garde-fou de contenu public
+  (`scripts/check-rifterm-public.sh`) et un scan Gitleaks de tout l'historique.
+  Les workflows CI n'utilisent aucun secret et tournent en `contents: read`.
+- Le dépôt public active le secret scanning et la protection contre le push de
+  secrets côté GitHub ; un secret détecté bloque le push ou la PR avant merge.
