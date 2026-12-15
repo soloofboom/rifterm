@@ -69,6 +69,10 @@ Le serveur tourne sur ta machine, lit la même clé que le CLI et réutilise son
 cache. Aucune clé tierce n'est stockée et aucun LLM n'est embarqué : l'agent
 garde son propre modèle et se contente de lire les données RIF.
 
+Les outils `pepites` et `report` renvoient les pépites triées par
+`pepite_score` décroissant, comme les tableaux du CLI ; `--json` reste le
+payload brut de l'API.
+
 Les données nécessitent une clé API (abonnement PRO+ sur
 [lerif.app/rifterm](https://lerif.app/rifterm)). Le CLI lui-même est gratuit et
 open source.

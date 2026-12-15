@@ -27,6 +27,24 @@ def _fetch(path: str, days: int) -> dict[str, Any]:
     return payload
 
 
+def _sorted_by_score(payload: dict[str, Any], score_key: str) -> dict[str, Any]:
+    """Copie du payload avec ``data`` trié par score décroissant.
+
+    Même ordre que les tableaux du CLI (``render._rows``) : les agents qui
+    lisent ``data[0]`` ont le vrai premier, sans dépendre du tri serveur.
+    Le payload d'origine n'est pas muté (il peut venir du cache).
+    """
+    rows = payload.get("data")
+    if not isinstance(rows, list):
+        return payload
+    triees = sorted(
+        rows,
+        key=lambda row: float(row.get(score_key) or 0) if isinstance(row, dict) else 0.0,
+        reverse=True,
+    )
+    return {**payload, "data": triees}
+
+
 def heat(days: int = 1) -> dict[str, Any]:
     """Heat Index quotidien : score global et tickers les plus chauds.
 
@@ -37,16 +55,18 @@ def heat(days: int = 1) -> dict[str, Any]:
 
 
 def pepites(days: int = 1) -> dict[str, Any]:
-    """Pépites récentes : ticker, score, heat et signaux.
+    """Pépites récentes triées par score décroissant : ticker, score, heat et signaux.
 
     Args:
         days: fenêtre en jours, 1 à 30 (défaut 1).
     """
-    return _fetch("/cli/pepites", days)
+    return _sorted_by_score(_fetch("/cli/pepites", days), "pepite_score")
 
 
 def report(days: int = 1) -> dict[str, Any]:
     """Rapport agrégé : heat + pépites de la même fenêtre, en un seul objet JSON.
+
+    Les pépites sont triées par score décroissant, comme dans l'outil ``pepites``.
 
     Args:
         days: fenêtre en jours, 1 à 30 (défaut 1).
@@ -55,7 +75,7 @@ def report(days: int = 1) -> dict[str, Any]:
         "report_version": 1,
         "days": days,
         "heat": _fetch("/cli/heat", days),
-        "pepites": _fetch("/cli/pepites", days),
+        "pepites": pepites(days),
     }
 
 

@@ -12,6 +12,16 @@ from rifterm.config import save_api_key
 
 HEAT = {"success": True, "count": 1, "data": [{"ticker": "ACME", "heat_index": 72.5}]}
 PEPITES = {"success": True, "count": 1, "data": [{"ticker": "ZORG", "score": 88.0}]}
+PEPITES_DESORDONNEES = {
+    "success": True,
+    "count": 4,
+    "data": [
+        {"ticker": "ACME", "pepite_score": 78.4},
+        {"ticker": "ZORG", "pepite_score": 65.0},
+        {"ticker": "BETA", "pepite_score": 88.2},
+        {"ticker": "SANS_SCORE", "pepite_score": None},
+    ],
+}
 
 
 def mock_transport(monkeypatch, tmp_path, handler, *, avec_cle=True):
@@ -47,6 +57,32 @@ def test_report_agrege_heat_et_pepites(tmp_path, monkeypatch):
     mock_transport(monkeypatch, tmp_path, handler_par_endpoint)
     payload = mcp_server.report(days=2)
     assert payload == {"report_version": 1, "days": 2, "heat": HEAT, "pepites": PEPITES}
+
+
+def handler_pepites_desordonnees(request):
+    if request.url.path.endswith("/cli/heat"):
+        return httpx.Response(200, json=HEAT)
+    return httpx.Response(200, json=PEPITES_DESORDONNEES)
+
+
+def test_pepites_trie_par_score_decroissant(tmp_path, monkeypatch):
+    mock_transport(monkeypatch, tmp_path, handler_pepites_desordonnees)
+    payload = mcp_server.pepites(days=1)
+    assert [row["ticker"] for row in payload["data"]] == ["BETA", "ACME", "ZORG", "SANS_SCORE"]
+    assert payload["count"] == 4
+    assert payload["success"] is True
+
+
+def test_report_trie_les_pepites_par_score_decroissant(tmp_path, monkeypatch):
+    mock_transport(monkeypatch, tmp_path, handler_pepites_desordonnees)
+    payload = mcp_server.report(days=1)
+    assert [row["ticker"] for row in payload["pepites"]["data"]] == [
+        "BETA",
+        "ACME",
+        "ZORG",
+        "SANS_SCORE",
+    ]
+    assert payload["heat"] == HEAT
 
 
 def test_sans_cle_leve_une_erreur_lisible(tmp_path, monkeypatch):
